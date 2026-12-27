@@ -21,11 +21,19 @@ concurrency:
 
 jobs:
   build-ipa:
-    name: Build unsigned IPA
-    # Pinned off macos-latest / macos-15: their arm64 pools repeatedly dropped
-    # this job at the runner-acquisition stage ("job was not acquired by
-    # Runner"). Trying the macos-14 pool instead.
-    runs-on: macos-14
+    name: Build unsigned IPA (${{ matrix.os }})
+    # Shotgun strategy: macos-14 was retired by GitHub ("configuration not
+    # supported"), and single jobs on the macos-15 / macos-latest(26) arm64
+    # pools repeatedly died at runner acquisition ("job was not acquired by
+    # Runner" after ~15 min in queue). Queueing on both pools in parallel
+    # doubles the chance one of them gets a machine; a leg that loses the
+    # queue lottery does not fail the run (continue-on-error).
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
     timeout-minutes: 30
 
     steps:
@@ -69,7 +77,7 @@ jobs:
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v7
         with:
-          name: ArenaAI-unsigned-ipa
+          name: ArenaAI-unsigned-ipa-${{ matrix.os }}
           path: ArenaAI.ipa
           retention-days: 30
           if-no-files-found: error

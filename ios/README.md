@@ -49,7 +49,8 @@ GitHub macOS runner:
 1. Push to this branch (or run the workflow manually from the **Actions** tab →
    *iOS IPA (unsigned)* → *Run workflow*). On forks, make sure Actions is enabled
    first (Settings → Actions → General → *Allow all actions*).
-2. When the run finishes, download the **`ArenaAI-unsigned-ipa`** artifact and
+2. When the run finishes, download whichever **`ArenaAI-unsigned-ipa-*`** artifact the successful
+   job produced (one per runner pool) and
    unzip it to get `ArenaAI.ipa`.
 3. Sign + install it with your own Apple ID via
    [Sideloadly](https://sideloadly.io/) (Windows/macOS) or

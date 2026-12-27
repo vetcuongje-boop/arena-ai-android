@@ -231,6 +231,14 @@ final class ArenaWebViewCoordinator: NSObject,
                 forMainFrameOnly: true
             )
         )
+        // Missing-API polyfills for older WebKit (see WebShims.polyfills).
+        contentController.addUserScript(
+            WKUserScript(
+                source: WebShims.polyfills,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true
+            )
+        )
         // Persistent store: session cookies survive relaunches (Android keeps
         // the default CookieManager store too), and OAuth popups share the
         // same store so sign-in completes in either window.

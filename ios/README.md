@@ -129,6 +129,19 @@ injection (e.g. a Choicy denylist entry) and retry.
 - **Voice input** on Arena pages uses WebKit's speech recognition, which is
   unaffected by the denied `getUserMedia` requests.
 
+### Newer websites (e.g. Claude) and bundled engines
+
+`WKWebView` always uses the WebKit shipped with the user's iOS version, so on
+iOS 16.x some modern sites refuse to run — Claude, for example, requires
+iOS 18+. Bundling a modern engine (the approach of the open-source
+[Reynard browser](https://github.com/minh-ton/reynard-browser), which embeds
+Gecko) means shipping a ~100 MB engine framework and reimplementing this
+shell on that engine's raw API — a separate project, not a patch, and one
+that needs a Mac build loop to verify. For general open-web browsing on old
+iOS, use Reynard itself; this app stays Arena-focused on the system engine,
+with a small document-start polyfill set (`WebShims.polyfills`) covering
+common missing JS APIs.
+
 ## Layout
 
 ```

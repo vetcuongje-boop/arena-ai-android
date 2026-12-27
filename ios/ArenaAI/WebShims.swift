@@ -77,4 +77,21 @@ var r=e.reason;
 send({type:'jserror',message:clip('Unhandled rejection: '+(r&&r.message||r)),source:'',line:0,col:0,error:clip(r&&r.stack)});
 },true);
 }catch(e){}})();"""#
+
+    /// Feature-detected polyfills for APIs missing in older WebKit builds
+    /// (e.g. iOS 16.3), injected at document start for the main frame.
+    /// Each is a no-op when the API already exists. These cover common
+    /// *runtime* gaps only — they cannot fix syntax the old parser
+    /// rejects (that is what the `jserror` log is for), and they do not
+    /// make the engine any newer (for that, see the Reynard note in
+    /// ios/README.md).
+    static let polyfills = #"""(function(){try{
+if(window.__arenaPolyfills){return;}window.__arenaPolyfills=true;
+if(!('hasOwn' in Object)){Object.hasOwn=function(o,p){return Object.prototype.hasOwnProperty.call(o,p);};}
+if(typeof structuredClone!=='function'){window.structuredClone=function(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v));};}
+if(!URL.canParse){URL.canParse=function(u){try{new URL(u);return true;}catch(e){return false;}};}
+if(!Promise.withResolvers){Promise.withResolvers=function(){var resolve,reject;var promise=new Promise(function(res,rej){resolve=res;reject=rej;});return {promise:promise,resolve:resolve,reject:reject};};}
+if(!Array.prototype.at){Array.prototype.at=function(n){var len=this.length;var i=n<0?len+n:n;return (i<0||i>=len)?undefined:this[i];};}
+if(!String.prototype.replaceAll){String.prototype.replaceAll=function(s,r){return this.split(s).join(r);};}
+}catch(e){}})();"""#
 }

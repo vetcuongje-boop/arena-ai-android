@@ -9,6 +9,12 @@ import SwiftUI
 /// pull-to-refresh gating, renderer recovery and the offline reconnect screen).
 @main
 struct ArenaAIApp: App {
+    init() {
+        // Arm crash capture before any UI is built, so a launch-time crash
+        // leaves a readable log that the next launch can surface.
+        CrashLogger.install()
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()

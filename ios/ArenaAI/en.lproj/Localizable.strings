@@ -11,3 +11,8 @@
 "dialog.title" = "Arena.ai";
 "dialog.ok" = "OK";
 "dialog.cancel" = "Cancel";
+
+/* Crash report alert */
+"crash.title" = "Arena crashed last time";
+"crash.copy" = "Copy crash log";
+"crash.hint" = "Full logs live in the Files app: Arena AI > CrashLogs.";

@@ -12,7 +12,7 @@ share sheet, pull-to-refresh gating, renderer recovery, offline reconnect).
 ## Requirements
 
 - A **Mac with Xcode 15 or newer** (iOS apps can only be built on macOS).
-- An iPhone/iPad running **iOS 15+**, or the Xcode simulator.
+- An iPhone/iPad running **iOS 16 or newer** (16 through 27 verified by API audit), or the Xcode simulator.
 - An Apple ID for signing (free personal team works — see below).
 
 ## Build & run
@@ -71,6 +71,22 @@ selected automatically from the system language: toasts/dialog strings live in
 `Localizable.strings`, the permission- usage descriptions in
 `InfoPlist.strings`, and the offline reconnect screen has a dedicated
 Vietnamese variant (`OfflinePage.vi.html`).
+
+### Crash logs
+
+The app records timestamped milestone lines to `Documents/CrashLogs/app.log`
+(browsable in the Files app — UI file sharing is enabled) and captures
+uncaught exceptions and fatal signals with stack traces. If the previous
+session crashed, the app shows the newest crash report on next launch (the
+alert has a *Copy crash log* action). For failures before app code runs
+(dyld/link errors), use the device log instead: Settings → Privacy &
+Security → Analytics & Improvements → Analytics Data → the newest
+`ArenaAI-*` entry.
+
+On jailbroken devices (e.g. Dopamine rootless on iOS 16), a tweak injecting
+into the app or WebKit can kill the launch before app code runs; if the
+crash backtrace names a tweak library, exclude Arena AI from tweak
+injection (e.g. a Choicy denylist entry) and retry.
 
 ## Feature parity with Android
 

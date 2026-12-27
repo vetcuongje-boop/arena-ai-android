@@ -153,6 +153,7 @@ struct WebViewContainer: UIViewRepresentable {
         webView.uiDelegate = coordinator
         webView.scrollView.refreshControl = coordinator.refreshControl
         coordinator.attach(webView: webView)
+        CrashLogger.log("WKWebView created; loading home")
         webView.load(URLRequest(url: ArenaWebViewCoordinator.homeURL))
         return webView
     }
@@ -217,7 +218,6 @@ final class ArenaWebViewCoordinator: NSObject,
 
     override init() {
         let contentController = WKUserContentController()
-        contentController.add(WeakScriptMessageHandler(delegate: self), name: "arenaNative")
 
         let config = WKWebViewConfiguration()
         config.userContentController = contentController
@@ -233,6 +233,12 @@ final class ArenaWebViewCoordinator: NSObject,
         configuration = config
 
         super.init()
+
+        // Registered only now that initialization has completed: handing out
+        // `self` during phase-1 init (before every stored property is set) is
+        // fragile across toolchain versions. The controller is retained by
+        // `config`, so registering after super.init() is equally effective.
+        config.userContentController.add(WeakScriptMessageHandler(delegate: self), name: "arenaNative")
 
         downloadHandler.presenter = { [weak self] viewController in
             DispatchQueue.main.async { [weak self] in
@@ -276,7 +282,8 @@ final class ArenaWebViewCoordinator: NSObject,
         let candidates = isVietnamese ? ["OfflinePage.vi", "OfflinePage"] : ["OfflinePage"]
         for name in candidates {
             if let url = Bundle.main.url(forResource: name, withExtension: "html"),
-               let html = try? String(contentsOf: url, encoding: .utf8) {
+               let data = try? Data(contentsOf: url),
+               let html = String(data: data, encoding: .utf8) {
                 return html
             }
         }
@@ -418,6 +425,7 @@ final class ArenaWebViewCoordinator: NSObject,
         if webView === self.webView {
             refreshControl.endRefreshing()
             pageLoading = false
+            CrashLogger.log("didFinish \(url.absoluteString)")
             if url.absoluteString.hasPrefix(Self.offlineBaseURLString) {
                 // The reconnect screen finished loading: keep the retry loop
                 // alive and allow pull-to-refresh as "retry now".
@@ -453,6 +461,7 @@ final class ArenaWebViewCoordinator: NSObject,
     /// replace the chat with the reconnect screen.
     private func handleLoadFailure(_ error: Error, for webView: WKWebView) {
         let nsError = error as NSError
+        CrashLogger.log("loadFailure domain=\(nsError.domain) code=\(nsError.code)")
         let isMainWebView = webView === self.webView
 
         if isMainWebView {
@@ -492,6 +501,7 @@ final class ArenaWebViewCoordinator: NSObject,
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        CrashLogger.log("webContentProcessDidTerminate")
         if webView === popupWebView {
             closePopup()
             return
@@ -601,10 +611,14 @@ final class ArenaWebViewCoordinator: NSObject,
             action: #selector(closePopup)
         )
         let navigationController = UINavigationController(rootViewController: content)
-        navigationController.navigationBar.backgroundColor = .black
-        navigationController.navigationBar.barStyle = .black
+        let appearance = UINavigationBarAppearance()
+        appearance.configureWithOpaqueBackground()
+        appearance.backgroundColor = .black
+        appearance.shadowColor = .clear
+        appearance.titleTextAttributes = [.foregroundColor: UIColor.white]
+        navigationController.navigationBar.standardAppearance = appearance
+        navigationController.navigationBar.scrollEdgeAppearance = appearance
         navigationController.navigationBar.tintColor = .white
-        navigationController.navigationBar.titleTextAttributes = [.foregroundColor: UIColor.white]
         navigationController.modalPresentationStyle = .fullScreen
         popupNavigationController = navigationController
         presentTopmost(navigationController)

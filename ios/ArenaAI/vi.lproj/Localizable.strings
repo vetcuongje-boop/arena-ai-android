@@ -11,3 +11,8 @@
 "dialog.title" = "Arena.ai";
 "dialog.ok" = "OK";
 "dialog.cancel" = "Hủy";
+
+/* Cảnh báo crash */
+"crash.title" = "Arena bị crash lần trước";
+"crash.copy" = "Sao chép nhật ký crash";
+"crash.hint" = "Nhật ký đầy đủ nằm ở app Tệp: Arena AI > CrashLogs.";

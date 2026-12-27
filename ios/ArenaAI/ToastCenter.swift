@@ -25,9 +25,7 @@ final class ToastCenter: ObservableObject {
         dismissTask?.cancel()
         self.message = message
         dismissTask = Task { [weak self] in
-            // `Task.sleep(nanoseconds:)` keeps this compiling on the iOS 15
-            // deployment target; the Duration-based overload needs iOS 16.
-            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            try? await Task.sleep(for: .seconds(2.5))
             guard !Task.isCancelled else { return }
             self?.message = nil
         }

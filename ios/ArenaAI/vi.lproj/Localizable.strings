@@ -19,3 +19,13 @@
 
 /* Chuyển sang Reynard (iOS < 16.4) */
 "toast.reynard_unavailable" = "iOS này quá cũ với các nút bấm của arena.ai. Hãy cài trình duyệt Reynard để tiếp tục.";
+
+/* Chat native */
+"chat.send" = "Gửi";
+"chat.placeholder" = "Nhắn cho Arena\u2026";
+"chat.no_key" = "Thêm khóa API Arena (nút bánh răng, góc phải trên) để bắt đầu chat.";
+"chat.key_title" = "Khóa API Arena";
+"chat.key_message" = "Dán khóa từ platform.arena.ai \u2192 API Keys. Chỉ lưu trên máy này.";
+"chat.save" = "Lưu";
+"chat.pick_model" = "Mô hình";
+"chat.error_title" = "Yêu cầu thất bại";

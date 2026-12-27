@@ -1,12 +1,15 @@
 import UIKit
 
-/// Root screen: hosts the full-screen web shell plus the toast overlay.
+/// Root screen: hosts the native chat UI plus the toast overlay.
 ///
 /// Pure UIKit by design (see the note in `ArenaAIApp.swift`): no SwiftUI
 /// anywhere in the target, so nothing links `SwiftUICore` and the app
-/// launches on iOS 16.x.
+/// launches on iOS 16.x. The chat UI is native now (`NativeChatViewController`
+/// over Arena's official API) instead of the WKWebView shell, so no web
+/// engine version can break it; the web container files remain in the target
+/// for a possible future browser mode.
 final class RootViewController: UIViewController {
-    private let webViewContainer = WebViewContainerView()
+    private let chatViewController = NativeChatViewController()
     private let toastLabel = UILabel()
     private var toastObserver: NSObjectProtocol?
     private var toastDismissWorkItem: DispatchWorkItem?
@@ -15,16 +18,19 @@ final class RootViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        CrashLogger.log("RootVC viewDidLoad start")
         view.backgroundColor = .black
 
-        webViewContainer.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(webViewContainer)
+        addChild(chatViewController)
+        chatViewController.view.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(chatViewController.view)
         NSLayoutConstraint.activate([
-            webViewContainer.topAnchor.constraint(equalTo: view.topAnchor),
-            webViewContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            webViewContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            webViewContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            chatViewController.view.topAnchor.constraint(equalTo: view.topAnchor),
+            chatViewController.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            chatViewController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            chatViewController.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
+        chatViewController.didMove(toParent: self)
 
         toastLabel.translatesAutoresizingMaskIntoConstraints = false
         toastLabel.font = .systemFont(ofSize: 14, weight: .medium)
@@ -49,45 +55,7 @@ final class RootViewController: UIViewController {
             guard let text = notification.object as? String else { return }
             self?.presentToast(text)
         }
-    }
-
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        CrashLogger.log("RootVC viewDidAppear")
-        guard !didAttemptBrowserHandoff else { return }
-        didAttemptBrowserHandoff = true
-        handOffToModernEngineIfNeeded()
-    }
-
-    /// On iOS < 16.4 the system WebKit cannot parse arena.ai's current
-    /// bundle (class static blocks need Safari 16.4), so the page renders
-    /// but no button responds. Hand the home page to Reynard — a Gecko
-    /// browser registering the `reynard://` scheme — when installed; the
-    /// in-app web view still loads behind the handoff, so returning to
-    /// this app shows the rendered page. From iOS 16.4 the in-app web
-    /// view hydrates normally and this does nothing. See the "Newer
-    /// websites" note in ios/README.md.
-    private func handOffToModernEngineIfNeeded() {
-        let os = ProcessInfo.processInfo.operatingSystemVersion
-        let preStaticBlocks = os.majorVersion < 16
-            || (os.majorVersion == 16 && os.minorVersion < 4)
-        guard preStaticBlocks else { return }
-
-        var components = URLComponents()
-        components.scheme = "reynard"
-        components.host = "open"
-        components.queryItems = [
-            URLQueryItem(name: "url", value: ArenaWebViewCoordinator.homeURL.absoluteString),
-        ]
-        guard let reynardURL = components.url else { return }
-
-        if UIApplication.shared.canOpenURL(reynardURL) {
-            CrashLogger.log("iOS < 16.4: handing arena.ai to Reynard")
-            UIApplication.shared.open(reynardURL, options: [.universalLinksOnly: false], completionHandler: nil)
-        } else {
-            CrashLogger.log("iOS < 16.4 and Reynard not installed; staying in-app")
-            presentToast(String.l10n("toast.reynard_unavailable"))
-        }
+        CrashLogger.log("RootVC viewDidLoad done")
     }
 
     deinit {

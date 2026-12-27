@@ -164,6 +164,27 @@ An experimental track to embed Reynard's Gecko engine directly in the app
 script, entitlements, container scaffold and playbook; not wired into the app
 target yet.
 
+## Native chat (official Arena API)
+
+The app's main screen is now a native UIKit chat UI
+(`NativeChatViewController`) talking to Arena's official API
+(`https://api.arena.ai/v1`: `GET /models`, streaming
+`POST /chat/completions`, Bearer-key auth — see
+<https://platform.arena.ai/docs/api>). No web engine is involved, so agent
+chat and model answers work on every supported iOS version, including 16.3
+whose WebKit cannot parse arena.ai's bundle. The Reynard handoff for the web
+shell is gone; the WKWebView container/shims remain in the target for a
+possible future browser mode but are no longer the launch screen.
+
+To use it, create an API key at platform.arena.ai (API Keys page) and paste
+it in via the gear button. Note the abuse/resources model differs from the
+free web chat: API requests are billed to the workspace balance (check for
+promotional credits on signup), and direct models need funds. v1 limits:
+text chat only — no battle A/B voting (not in the API), uploads, image
+generation, web history sync, or markdown rendering; the conversation lives
+in memory for the session, and the key is stored in UserDefaults (move to
+Keychain before shipping more broadly).
+
 ## Layout
 
 ```
@@ -176,6 +197,8 @@ ios/
     ├── CrashLogger.swift               # crash/session logs (Documents/CrashLogs)
     ├── Info.plist                      # manual plist (legacy lifecycle, no scene manifest)
     ├── WebViewContainer.swift          # WKWebView shell + ArenaWebViewCoordinator
+    ├── NativeChatViewController.swift  # native chat UI (official API, no web)
+    ├── ArenaAPIClient.swift            # api.arena.ai client (models + streaming)
     │                                   #   (policy, dialogs, popups, offline engine, PTR)
     ├── DownloadHandler.swift           # WKDownload + blob:/data: saves → Files picker
     ├── WebShims.swift                  # share / viewport / blobDownload JS shims

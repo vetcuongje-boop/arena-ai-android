@@ -19,3 +19,13 @@
 
 /* Reynard handoff (iOS < 16.4) */
 "toast.reynard_unavailable" = "This iOS is too old for arena.ai buttons. Install the Reynard browser to continue here.";
+
+/* Native chat */
+"chat.send" = "Send";
+"chat.placeholder" = "Message Arena\u2026";
+"chat.no_key" = "Add your Arena API key (gear button, top-right) to start chatting.";
+"chat.key_title" = "Arena API key";
+"chat.key_message" = "Paste a key from platform.arena.ai \u2192 API Keys. Stored only on this device.";
+"chat.save" = "Save";
+"chat.pick_model" = "Model";
+"chat.error_title" = "Request failed";

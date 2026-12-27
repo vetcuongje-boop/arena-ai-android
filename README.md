@@ -47,7 +47,7 @@ An open-source, high-performance native Android application for **[Arena (arena.
   - [Troubleshooting Common Installation Issues](#troubleshooting-common-installation-issues)
 - [Technical Specifications & Verification](#technical-specifications--verification)
 - [Building from Source](#building-from-source)
-  - [iOS Port (Swift / WKWebView)](ios/README.md)
+  - [iOS Port (Swift / native chat + WKWebView)](ios/README.md)
 - [Project Architecture & Directory Structure](#project-architecture--directory-structure)
 - [Authentication Notes & Limitations](#authentication-notes--limitations)
 - [Known Issues](#known-issues)
@@ -343,9 +343,9 @@ scripts/verify-apk.sh android/app/build/outputs/apk/release/app-release.apk
 
 Neither is required by the app: the APK connects straight to `https://arena.ai`.
 
-### 📱 iOS port (Swift / WKWebView)
+### 📱 iOS port (Swift / native chat + WKWebView)
 
-An unofficial iOS port lives in [`ios/`](ios/README.md): a UIKit + `WKWebView`
+An unofficial iOS port lives in [`ios/`](ios/README.md): a UIKit native app (chat over the official Arena API; WKWebView shell retained in-tree)
 shell mirroring this Android client (same host policy, shims, offline reconnect
 engine and download handling). It builds to iOS 15+ from Xcode 15+ on macOS; the
 Android-only self-updater cannot exist on iOS (Apple forbids sideloaded updates),

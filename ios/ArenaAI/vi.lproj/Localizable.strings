@@ -1,0 +1,13 @@
+﻿/* Thông báo toast — tương đương android strings.xml */
+"toast.download_saved" = "Đã lưu tệp tải xuống";
+"toast.download_failed" = "Tải xuống thất bại. Vui lòng thử lại.";
+"toast.download_in_progress" = "Đã có lượt tải xuống đang chạy.";
+"toast.download_too_large" = "Tệp này quá lớn để tải xuống.";
+"toast.ssl_error" = "Kết nối bảo mật thất bại. Vui lòng thử lại.";
+"toast.renderer_restarted" = "Arena đã khởi động lại sau lỗi hiển thị.";
+"toast.external_link_unavailable" = "Không có ứng dụng nào để mở liên kết này.";
+
+/* Hộp thoại JavaScript */
+"dialog.title" = "Arena.ai";
+"dialog.ok" = "OK";
+"dialog.cancel" = "Hủy";

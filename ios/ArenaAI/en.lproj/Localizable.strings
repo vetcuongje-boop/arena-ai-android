@@ -1,0 +1,13 @@
+﻿/* Toast messages — parity with android strings.xml */
+"toast.download_saved" = "Download saved";
+"toast.download_failed" = "Download failed. Please try again.";
+"toast.download_in_progress" = "A download is already in progress.";
+"toast.download_too_large" = "This file is too large to download.";
+"toast.ssl_error" = "Secure connection failed. Please try again.";
+"toast.renderer_restarted" = "Arena restarted after a display error.";
+"toast.external_link_unavailable" = "No app is available to open this link.";
+
+/* JavaScript dialogs */
+"dialog.title" = "Arena.ai";
+"dialog.ok" = "OK";
+"dialog.cancel" = "Cancel";

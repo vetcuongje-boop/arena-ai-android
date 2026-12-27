@@ -1,0 +1,14 @@
+# Xcode user-specific data
+xcuserdata/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+
+# Build products & DerivedData (also ignored at repo root via build/)
+.build/
+DerivedData/
+
+# Common third-party tool outputs
+*.xcarchive
+fastlane/report.xml
+fastlane/screenshots/

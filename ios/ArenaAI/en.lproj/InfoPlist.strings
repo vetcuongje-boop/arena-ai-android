@@ -1,0 +1,4 @@
+﻿/* Also mirrored by INFOPLIST_KEY_* build settings (English baseline). */
+CFBundleDisplayName = "Arena AI";
+NSCameraUsageDescription = "Arena AI lets you take a photo to upload in a battle or chat.";
+NSPhotoLibraryUsageDescription = "Arena AI lets you choose photos to upload in a battle or chat.";

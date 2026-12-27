@@ -47,6 +47,7 @@ An open-source, high-performance native Android application for **[Arena (arena.
   - [Troubleshooting Common Installation Issues](#troubleshooting-common-installation-issues)
 - [Technical Specifications & Verification](#technical-specifications--verification)
 - [Building from Source](#building-from-source)
+  - [iOS Port (Swift / WKWebView)](ios/README.md)
 - [Project Architecture & Directory Structure](#project-architecture--directory-structure)
 - [Authentication Notes & Limitations](#authentication-notes--limitations)
 - [Known Issues](#known-issues)
@@ -342,6 +343,17 @@ scripts/verify-apk.sh android/app/build/outputs/apk/release/app-release.apk
 
 Neither is required by the app: the APK connects straight to `https://arena.ai`.
 
+### 📱 iOS port (Swift / WKWebView)
+
+An unofficial iOS port lives in [`ios/`](ios/README.md): a SwiftUI + `WKWebView`
+shell mirroring this Android client (same host policy, shims, offline reconnect
+engine and download handling). It builds to iOS 15+ from Xcode 15+ on macOS; the
+Android-only self-updater cannot exist on iOS (Apple forbids sideloaded updates),
+so iOS updates go through Xcode/TestFlight. The iOS UI is localized in English
+and Vietnamese, and unsigned IPA builds are produced by the
+`iOS IPA (unsigned)` GitHub Actions workflow. See [`ios/README.md`](ios/README.md)
+for build steps, signing options and the full Android→iOS parity table.
+
 ### Release process
 
 Building, verifying and publishing a signed release is documented step by step in
@@ -364,6 +376,7 @@ arena-ai-android/
 │   ├── workflows/build.yml     # CI: unit tests, lint, audit suite, signed build, APK verification
 │   ├── workflows/release.yml   # Tag-triggered: signed release, verification, GitHub Release upload
 │   ├── workflows/codeql.yml    # CodeQL analysis for Java/Android and JavaScript
+│   ├── workflows/ios.yml       # iOS: unsigned IPA build on macOS runners (manual or ios/** changes)
 │   ├── CODEOWNERS              # Review ownership
 │   ├── dependabot.yml          # Automated dependency security tracking (npm, gradle, actions)
 │   ├── ISSUE_TEMPLATE/         # Bug report, feature request and contact links

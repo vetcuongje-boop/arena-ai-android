@@ -57,4 +57,24 @@ return orig.apply(this,arguments);
 };
 }
 }catch(e){}})();"""#
+
+    /// Captures page JavaScript errors (including hydration failures from
+    /// features missing in older WebKit builds) and forwards them to the
+    /// crash log as `jserror` messages. Injected at document start via a
+    /// WKUserScript so early parse/hydration errors are caught too; the
+    /// native side throttles and origin-locks handling.
+    static let errorCapture = #"""(function(){try{
+if(window.__arenaErrorShim){return;}window.__arenaErrorShim=true;
+var handler=(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.arenaNative);
+if(!handler){return;}
+function send(p){try{handler.postMessage(p);}catch(e){}}
+function clip(v){return String(v||'').slice(0,1200);}
+window.addEventListener('error',function(e){
+send({type:'jserror',message:clip(e.message),source:clip(e.filename),line:e.lineno||0,col:e.colno||0,error:clip(e.error&&e.error.stack)});
+},true);
+window.addEventListener('unhandledrejection',function(e){
+var r=e.reason;
+send({type:'jserror',message:clip('Unhandled rejection: '+(r&&r.message||r)),source:'',line:0,col:0,error:clip(r&&r.stack)});
+},true);
+}catch(e){}})();"""#
 }

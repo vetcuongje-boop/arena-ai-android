@@ -213,6 +213,8 @@ final class ArenaWebViewCoordinator: NSObject,
     /// up through a chat never reloads the page — same contract as Android.
     private var pageAtTop = false
     private var pageLoading = true
+    /// Cap on JS-error log lines per page load (error storms are useless).
+    private var jsErrorCount = 0
 
     private let pathMonitor = NWPathMonitor()
 
@@ -221,6 +223,14 @@ final class ArenaWebViewCoordinator: NSObject,
 
         let config = WKWebViewConfiguration()
         config.userContentController = contentController
+        // Document-start error capture (see WebShims.errorCapture).
+        contentController.addUserScript(
+            WKUserScript(
+                source: WebShims.errorCapture,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true
+            )
+        )
         // Persistent store: session cookies survive relaunches (Android keeps
         // the default CookieManager store too), and OAuth popups share the
         // same store so sign-in completes in either window.
@@ -414,6 +424,7 @@ final class ArenaWebViewCoordinator: NSObject,
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation) {
         guard webView === self.webView else { return }
         pageLoading = true
+        jsErrorCount = 0
         // Until the freshly loaded page reports its own scroll position,
         // pulling down must not reload anything.
         pageAtTop = false
@@ -760,9 +771,27 @@ final class ArenaWebViewCoordinator: NSObject,
                 url: body["url"] as? String ?? "",
                 filename: body["filename"] as? String ?? ""
             )
+        case "jserror":
+            handleJSError(body)
         default:
             break
         }
+    }
+
+    /// Logs page JavaScript errors (throttled; origin-checked by the caller).
+    /// This is how unsupported-WebKit failures surface on older iOS versions:
+    /// the page renders but hydration dies, leaving an interactive-looking
+    /// shell whose taps do nothing.
+    private func handleJSError(_ body: [String: Any]) {
+        guard jsErrorCount < 20 else { return }
+        jsErrorCount += 1
+        let message = body["message"] as? String ?? "(unknown)"
+        let source = body["source"] as? String ?? ""
+        let line = body["line"] as? Int ?? 0
+        let col = body["col"] as? Int ?? 0
+        let stack = body["error"] as? String ?? ""
+        let suffix = stack.isEmpty ? "" : " | " + String(stack.prefix(600))
+        CrashLogger.log("jserror[\(jsErrorCount)]: \(message) @ \(source):\(line):\(col)\(suffix)")
     }
 
     private func injectPageShims(into webView: WKWebView, url: URL) {

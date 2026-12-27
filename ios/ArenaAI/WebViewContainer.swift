@@ -295,6 +295,7 @@ final class ArenaWebViewCoordinator: NSObject,
     }
 
     func attach(webView: WKWebView) {
+        CrashLogger.log("Coordinator attach")
         self.webView = webView
     }
 
@@ -450,6 +451,7 @@ final class ArenaWebViewCoordinator: NSObject,
         pageAtTop = false
     }
 
+    func
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation) {
         guard let url = webView.url else { return }
 

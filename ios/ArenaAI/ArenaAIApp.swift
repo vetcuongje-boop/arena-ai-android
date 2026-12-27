@@ -25,6 +25,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         window.backgroundColor = .black
         window.rootViewController = RootViewController()
         window.makeKeyAndVisible()
+        CrashLogger.log("window visible; root=RootViewController")
         self.window = window
         return true
     }

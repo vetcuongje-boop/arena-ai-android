@@ -78,11 +78,17 @@ enum CrashLogger {
         }
     }
 
-    // MARK: Milestone logging (async, best-effort)
+    // MARK: Milestone logging (synchronous on purpose)
 
     static func log(_ message: String) {
+        // Synchronous (not async) so a line is on disk before the caller
+        // proceeds — an async queue loses its tail when the process is
+        // suspended (app switch) or killed right after launch, which made
+        // early-launch deaths invisible in field logs (only the launch
+        // line survived). log() is never called from the queue itself or
+        // from the crash handlers, so queue.sync cannot deadlock.
         let line = "[\(timestamp())] \(message)\n"
-        queue.async { writeSynchronously(line) }
+        queue.sync { writeSynchronously(line) }
     }
 
     // MARK: Crash recording (synchronous, on the failing thread)

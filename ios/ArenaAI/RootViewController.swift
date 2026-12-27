@@ -53,6 +53,7 @@ final class RootViewController: UIViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        CrashLogger.log("RootVC viewDidAppear")
         guard !didAttemptBrowserHandoff else { return }
         didAttemptBrowserHandoff = true
         handOffToModernEngineIfNeeded()

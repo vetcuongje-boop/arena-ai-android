@@ -159,6 +159,11 @@ browser is installed, falling back to the in-app web view plus an explanatory
 toast otherwise; the in-app load still proceeds behind the handoff, so
 returning to the app shows the rendered page.
 
+An experimental track to embed Reynard's Gecko engine directly in the app
+(instead of handing off) lives in [`../ios-gecko`](../ios-gecko) — extraction
+script, entitlements, container scaffold and playbook; not wired into the app
+target yet.
+
 ## Layout
 
 ```

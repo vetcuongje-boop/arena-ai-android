@@ -22,9 +22,10 @@ concurrency:
 jobs:
   build-ipa:
     name: Build unsigned IPA
-    # Pinned off macos-latest: its arm64 pool repeatedly dropped this job at
-    # the runner-acquisition stage ("job was not acquired by Runner").
-    runs-on: macos-15
+    # Pinned off macos-latest / macos-15: their arm64 pools repeatedly dropped
+    # this job at the runner-acquisition stage ("job was not acquired by
+    # Runner"). Trying the macos-14 pool instead.
+    runs-on: macos-14
     timeout-minutes: 30
 
     steps:

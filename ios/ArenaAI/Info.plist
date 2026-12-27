@@ -40,6 +40,10 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>reynard</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Arena AI lets you take a photo to upload in a battle or chat.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

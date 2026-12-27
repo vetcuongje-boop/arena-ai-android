@@ -51,6 +51,44 @@ final class RootViewController: UIViewController {
         }
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard !didAttemptBrowserHandoff else { return }
+        didAttemptBrowserHandoff = true
+        handOffToModernEngineIfNeeded()
+    }
+
+    /// On iOS < 16.4 the system WebKit cannot parse arena.ai's current
+    /// bundle (class static blocks need Safari 16.4), so the page renders
+    /// but no button responds. Hand the home page to Reynard — a Gecko
+    /// browser registering the `reynard://` scheme — when installed; the
+    /// in-app web view still loads behind the handoff, so returning to
+    /// this app shows the rendered page. From iOS 16.4 the in-app web
+    /// view hydrates normally and this does nothing. See the "Newer
+    /// websites" note in ios/README.md.
+    private func handOffToModernEngineIfNeeded() {
+        let os = ProcessInfo.processInfo.operatingSystemVersion
+        let preStaticBlocks = os.majorVersion < 16
+            || (os.majorVersion == 16 && os.minorVersion < 4)
+        guard preStaticBlocks else { return }
+
+        var components = URLComponents()
+        components.scheme = "reynard"
+        components.host = "open"
+        components.queryItems = [
+            URLQueryItem(name: "url", value: ArenaWebViewCoordinator.homeURL.absoluteString),
+        ]
+        guard let reynardURL = components.url else { return }
+
+        if UIApplication.shared.canOpenURL(reynardURL) {
+            CrashLogger.log("iOS < 16.4: handing arena.ai to Reynard")
+            UIApplication.shared.open(reynardURL, options: [.universalLinksOnly: false], completionHandler: nil)
+        } else {
+            CrashLogger.log("iOS < 16.4 and Reynard not installed; staying in-app")
+            presentToast(String.l10n("toast.reynard_unavailable"))
+        }
+    }
+
     deinit {
         if let toastObserver {
             NotificationCenter.default.removeObserver(toastObserver)

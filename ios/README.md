@@ -152,7 +152,12 @@ its server HTML and scrolls, but React never hydrates and no button responds —
 in Safari and `WKWebView` alike. No polyfill can fix a parse error (the code
 never runs), and `WKWebView` offers no supported way to rewrite subresource
 responses, so on iOS ≤16.3 the practical options are Reynard (above) or moving
-to iOS 16.4+; this same build hydrates normally from iOS 16.4 on.
+to iOS 16.4+; this same build hydrates normally from iOS 16.4 on. The app
+automates the Reynard path: on iOS <16.4 it hands arena.ai to Reynard at
+launch (`reynard://open?url=…`, the scheme Reynard registers) when that
+browser is installed, falling back to the in-app web view plus an explanatory
+toast otherwise; the in-app load still proceeds behind the handoff, so
+returning to the app shows the rendered page.
 
 ## Layout
 

@@ -16,3 +16,6 @@
 "crash.title" = "Arena bị crash lần trước";
 "crash.copy" = "Sao chép nhật ký crash";
 "crash.hint" = "Nhật ký đầy đủ nằm ở app Tệp: Arena AI > CrashLogs.";
+
+/* Chuyển sang Reynard (iOS < 16.4) */
+"toast.reynard_unavailable" = "iOS này quá cũ với các nút bấm của arena.ai. Hãy cài trình duyệt Reynard để tiếp tục.";

@@ -16,3 +16,6 @@
 "crash.title" = "Arena crashed last time";
 "crash.copy" = "Copy crash log";
 "crash.hint" = "Full logs live in the Files app: Arena AI > CrashLogs.";
+
+/* Reynard handoff (iOS < 16.4) */
+"toast.reynard_unavailable" = "This iOS is too old for arena.ai buttons. Install the Reynard browser to continue here.";

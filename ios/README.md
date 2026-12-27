@@ -57,9 +57,11 @@ GitHub macOS runner:
    your Apple ID. The free-Apple-ID certificate expires after 7 days —
    re-sideload (or refresh in AltStore) when prompted.
 
-The committed `ArenaAI.ipa` at the repository root is the output of the most
-recent successful CI build (checksum in `SHA256SUMS`). It is **unsigned** —
-see above.
+When a build succeeds, its `ArenaAI.ipa` is also committed at the repository
+root (checksum in `SHA256SUMS`) so you can grab it without opening Actions.
+It is **unsigned** — see above. Note: GitHub's free macOS runners are
+frequently saturated; a run that gets canceled after ~15 minutes waiting in
+the queue ("job was not acquired by Runner") just needs to be re-run.
 
 ### Localization
 

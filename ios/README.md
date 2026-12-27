@@ -144,6 +144,16 @@ iOS, use Reynard itself; this app stays Arena-focused on the system engine,
 with a small document-start polyfill set (`WebShims.polyfills`) covering
 common missing JS APIs.
 
+**Confirmed on iOS 16.3 (device `jserror` log):** arena.ai's current Next.js
+bundle itself uses class static blocks (`static { … }`, e.g. in its
+`ErrorBoundary`) — syntax WebKit only gained in Safari 16.4. On iOS ≤16.3 the
+chunk fails to parse (`SyntaxError: Unexpected token '{'`), so the page renders
+its server HTML and scrolls, but React never hydrates and no button responds —
+in Safari and `WKWebView` alike. No polyfill can fix a parse error (the code
+never runs), and `WKWebView` offers no supported way to rewrite subresource
+responses, so on iOS ≤16.3 the practical options are Reynard (above) or moving
+to iOS 16.4+; this same build hydrates normally from iOS 16.4 on.
+
 ## Layout
 
 ```

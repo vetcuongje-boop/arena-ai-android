@@ -1,5 +1,4 @@
 import Network
-import SwiftUI
 import UIKit
 import WebKit
 
@@ -132,17 +131,20 @@ extension UIViewController {
     }
 }
 
-// MARK: - SwiftUI representable
+// MARK: - Container view
 
-/// Full-screen `WKWebView` around https://arena.ai — the iOS counterpart of
-/// the Android client's `activity_main.xml` + `MainActivity` shell.
-struct WebViewContainer: UIViewRepresentable {
-    func makeCoordinator() -> ArenaWebViewCoordinator {
-        ArenaWebViewCoordinator()
-    }
+/// Hosts the `WKWebView` full-screen inside the root view controller.
+///
+/// Pure UIKit (no SwiftUI representable): keeps `SwiftUICore` out of the
+/// binary so the app launches on iOS 16.x — see `ArenaAIApp.swift`.
+final class WebViewContainerView: UIView {
+    let coordinator = ArenaWebViewCoordinator()
+    private(set) var webView: WKWebView?
 
-    func makeUIView(context: Context) -> WKWebView {
-        let coordinator = context.coordinator
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = .black
+
         let webView = WKWebView(frame: .zero, configuration: coordinator.configuration)
         webView.backgroundColor = .black
         webView.scrollView.backgroundColor = .black
@@ -152,17 +154,27 @@ struct WebViewContainer: UIViewRepresentable {
         webView.navigationDelegate = coordinator
         webView.uiDelegate = coordinator
         webView.scrollView.refreshControl = coordinator.refreshControl
+
+        webView.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(webView)
+        NSLayoutConstraint.activate([
+            webView.topAnchor.constraint(equalTo: topAnchor),
+            webView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            webView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            webView.bottomAnchor.constraint(equalTo: bottomAnchor),
+        ])
+
         coordinator.attach(webView: webView)
         CrashLogger.log("WKWebView created; loading home")
+        self.webView = webView
         webView.load(URLRequest(url: ArenaWebViewCoordinator.homeURL))
-        return webView
     }
 
-    func updateUIView(_ uiView: WKWebView, context: Context) {
-        // Everything is driven by delegate callbacks; nothing to sync.
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 
-    static func dismantleUIView(_ uiView: WKWebView, coordinator: Coordinator) {
+    deinit {
         coordinator.teardown()
     }
 }

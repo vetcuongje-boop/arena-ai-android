@@ -1,6 +1,8 @@
 # Arena.ai for iOS (unofficial port)
 
-A SwiftUI + `WKWebView` port of the Android client. Like the Android app, it is a
+A UIKit + `WKWebView` port of the Android client (deliberately no SwiftUI:
+current SDKs link `SwiftUICore`, which does not exist before iOS 17 and aborts
+launch on iOS 16.x — see `ArenaAIApp.swift`). Like the Android app, it is a
 chrome-free, full-screen web shell around [arena.ai](https://arena.ai): every screen
 is rendered by the Arena web app, and native code only fills the capability gaps a
 WebView cannot provide on its own (downloads, OAuth popups, JavaScript dialogs,
@@ -148,9 +150,11 @@ common missing JS APIs.
 ios/
 ├── ArenaAI.xcodeproj/project.pbxproj   # classic explicit-references project (no XcodeGen needed)
 └── ArenaAI/
-    ├── ArenaAIApp.swift                # @main SwiftUI app
-    ├── ContentView.swift               # full-screen host + toast overlay
+    ├── ArenaAIApp.swift                # @main UIKit app delegate (window bootstrap)
+    ├── RootViewController.swift        # full-screen host + toast overlay
     ├── ToastCenter.swift               # transient messages (Android Toasts)
+    ├── CrashLogger.swift               # crash/session logs (Documents/CrashLogs)
+    ├── Info.plist                      # manual plist (legacy lifecycle, no scene manifest)
     ├── WebViewContainer.swift          # WKWebView shell + ArenaWebViewCoordinator
     │                                   #   (policy, dialogs, popups, offline engine, PTR)
     ├── DownloadHandler.swift           # WKDownload + blob:/data: saves → Files picker

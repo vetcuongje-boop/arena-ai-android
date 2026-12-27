@@ -345,7 +345,7 @@ Neither is required by the app: the APK connects straight to `https://arena.ai`.
 
 ### 📱 iOS port (Swift / WKWebView)
 
-An unofficial iOS port lives in [`ios/`](ios/README.md): a SwiftUI + `WKWebView`
+An unofficial iOS port lives in [`ios/`](ios/README.md): a UIKit + `WKWebView`
 shell mirroring this Android client (same host policy, shims, offline reconnect
 engine and download handling). It builds to iOS 15+ from Xcode 15+ on macOS; the
 Android-only self-updater cannot exist on iOS (Apple forbids sideloaded updates),

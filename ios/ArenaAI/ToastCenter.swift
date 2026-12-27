@@ -1,34 +1,24 @@
-import Combine
 import Foundation
+
+extension Notification.Name {
+    /// Posted by `ToastCenter` with the message string as `object`.
+    static let arenaToast = Notification.Name("ai.arena.mobile.toast")
+}
 
 /// Minimal transient-message center, the iOS counterpart of Android's `Toast`s
 /// ("Download started", "Secure connection failed…", …).
 ///
-/// `show` is safe to call from any thread: the publication hops to the main
-/// queue, which is also the only place `@Published` state is mutated.
-final class ToastCenter: ObservableObject {
+/// Deliberately free of Combine/SwiftUI (see `ArenaAIApp.swift`): `show` posts
+/// a notification that the root view controller observes on the main queue and
+/// renders as a capsule label, so the toast system has no framework baggage.
+/// Safe to call from any thread.
+final class ToastCenter {
     static let shared = ToastCenter()
-
-    @Published private(set) var message: String?
-
-    private var dismissTask: Task<Void, Never>?
 
     private init() {}
 
     func show(_ message: String) {
-        DispatchQueue.main.async { [weak self] in
-            self?.publish(message)
-        }
-    }
-
-    private func publish(_ message: String) {
-        dismissTask?.cancel()
-        self.message = message
-        dismissTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(2.5))
-            guard !Task.isCancelled else { return }
-            self?.message = nil
-        }
+        NotificationCenter.default.post(name: .arenaToast, object: message)
     }
 }
 

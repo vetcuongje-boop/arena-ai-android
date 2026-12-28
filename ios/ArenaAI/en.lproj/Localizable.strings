@@ -1,0 +1,31 @@
+﻿/* Toast messages — parity with android strings.xml */
+"toast.download_saved" = "Download saved";
+"toast.download_failed" = "Download failed. Please try again.";
+"toast.download_in_progress" = "A download is already in progress.";
+"toast.download_too_large" = "This file is too large to download.";
+"toast.ssl_error" = "Secure connection failed. Please try again.";
+"toast.renderer_restarted" = "Arena restarted after a display error.";
+"toast.external_link_unavailable" = "No app is available to open this link.";
+
+/* JavaScript dialogs */
+"dialog.title" = "Arena.ai";
+"dialog.ok" = "OK";
+"dialog.cancel" = "Cancel";
+
+/* Crash report alert */
+"crash.title" = "Arena crashed last time";
+"crash.copy" = "Copy crash log";
+"crash.hint" = "Full logs live in the Files app: Arena AI > CrashLogs.";
+
+/* Reynard handoff (iOS < 16.4) */
+"toast.reynard_unavailable" = "This iOS is too old for arena.ai buttons. Install the Reynard browser to continue here.";
+
+/* Native chat */
+"chat.send" = "Send";
+"chat.placeholder" = "Message Arena\u2026";
+"chat.no_key" = "Add your Arena API key (gear button, top-right) to start chatting.";
+"chat.key_title" = "Arena API key";
+"chat.key_message" = "Paste a key from platform.arena.ai \u2192 API Keys. Stored only on this device.";
+"chat.save" = "Save";
+"chat.pick_model" = "Model";
+"chat.error_title" = "Request failed";

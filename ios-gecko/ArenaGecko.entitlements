@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Adapted from Reynard's private (TrollStore/jailbreak) entitlements
+  (browser/Reynard/Entitlements/Reynard.private.entitlements).
+
+  IMPORTANT: these entitlements are NOT grantable by free-certificate Xcode
+  signing — Xcode/AltStore will strip or reject them and Gecko's child
+  processes/JIT helper will not run. This profile only takes effect when the
+  IPA is signed with it applied by an entitlement-injecting installer
+  (TrollStore or a jailbreak sideloading tool, ldid-style). The
+  application-identifier value is rewritten by such installers to the final
+  bundle id; keep ours (ai.arena.mobile) as the placeholder.
+-->
+<plist version="1.0">
+<dict>
+	<key>application-identifier</key>
+	<string>ai.arena.mobile</string>
+	<key>com.apple.developer.kernel.extended-virtual-addressing</key>
+	<true/>
+	<key>com.apple.developer.kernel.increased-memory-limit</key>
+	<true/>
+	<key>get-task-allow</key>
+	<true/>
+	<key>platform-application</key>
+	<true/>
+	<key>com.apple.private.persona-mgmt</key>
+	<true/>
+	<key>com.apple.private.security.no-sandbox</key>
+	<true/>
+	<key>com.apple.private.security.storage.AppDataContainers</key>
+	<true/>
+	<key>com.apple.private.security.storage.MobileDocuments</key>
+	<true/>
+	<key>com.apple.security.iokit-user-client-class</key>
+	<array>
+		<string>IOSurfaceRootUserClient</string>
+		<string>AGXDeviceUserClient</string>
+		<string>AGXCommandQueue</string>
+		<string>AGXDevice</string>
+	</array>
+	<key>com.apple.security.exception.mach-lookup.global-name</key>
+	<array>
+		<string>com.apple.nsurlsessiond</string>
+		<string>com.apple.nsurlsessiond.NSURLSessionProxyService</string>
+		<string>com.apple.nsurlstorage-cache</string>
+	</array>
+	<key>com.apple.developer.web-browser</key>
+	<true/>
+</dict>
+</plist>

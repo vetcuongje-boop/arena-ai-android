@@ -1,0 +1,3 @@
+﻿CFBundleDisplayName = "Arena AI";
+NSCameraUsageDescription = "Arena AI cho phép chụp ảnh để tải lên trong trận đấu hoặc trò chuyện.";
+NSPhotoLibraryUsageDescription = "Arena AI cho phép chọn ảnh để tải lên trong trận đấu hoặc trò chuyện.";

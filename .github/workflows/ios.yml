@@ -1,0 +1,84 @@
+name: iOS IPA (unsigned)
+
+# Builds the iOS app on a macOS runner and uploads an UNSIGNED .ipa artifact.
+# The IPA carries no signature: sign it with your own Apple ID using Sideloadly,
+# AltStore or Xcode before installing (see ios/README.md). This exists because
+# building an IPA requires macOS/Xcode, which most contributors don't have handy.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ipa:
+    name: Build unsigned IPA (${{ matrix.os }})
+    # Shotgun strategy: macos-14 was retired by GitHub ("configuration not
+    # supported"), and single jobs on the macos-15 / macos-latest(26) arm64
+    # pools repeatedly died at runner acquisition ("job was not acquired by
+    # Runner" after ~15 min in queue). Queue on both surviving pools in
+    # parallel so whichever frees up first produces the IPA. (macos-15-large
+    # was probed and is unsupported on free accounts.) A leg that loses the
+    # queue lottery does not fail the run (continue-on-error).
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Build (unsigned)
+        run: |
+          set -euo pipefail
+          xcodebuild build \
+            -project ios/ArenaAI.xcodeproj \
+            -scheme ArenaAI \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            ONLY_ACTIVE_ARCH=NO
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          APP_PATH="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/ArenaAI.app"
+          test -d "$APP_PATH"
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          # Strip anything a signing tool would replace anyway.
+          rm -rf Payload/ArenaAI.app/_CodeSignature
+          rm -f  Payload/ArenaAI.app/embedded.mobileprovision
+          zip -qr ArenaAI.ipa Payload
+          ls -lh ArenaAI.ipa
+          unzip -l ArenaAI.ipa | head -25
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ArenaAI-unsigned-ipa-${{ matrix.os }}
+          path: ArenaAI.ipa
+          retention-days: 30
+          if-no-files-found: error
